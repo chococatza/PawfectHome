@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - Pawfect Home</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="container">
+        <a href="index.html" class="logo"><span class="logo-icon">🐾</span> Pawfect Home</a>
+        <nav class="main-nav"><ul>...</ul></nav>
+        <nav class="user-nav">
+            <ul>
+                <li><a href="delivery-status.html" title="Delivery Status">🚚</a></li>
+                <li><a href="notifications.html" title="Notifications">🔔</a></li>
+                <li><a href="adoption-history.html" title="History">🕒</a></li>
+                <li><a href="profile.html" title="Profile">👤</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="account-layout">
+            
+            <aside class="account-sidebar">
+                <div class="account-sidebar-user">
+                    <div class="avatar">👤</div>
+                    <h3>User Name</h3>
+                </div>
+                <nav class="account-sidebar-nav">
+                    <ul>
+                        <li><a href="profile.html"><span>👤</span> My Profile</a></li>
+                        <li><a href="adoption-history.html"><span>❤️</span> Adoption History</a></li>
+                        <li><a href="delivery-status.html"><span>🚚</span> Delivery Status</a></li>
+                        <li><a href="transactions.html"><span>💳</span> Transactions</a></li>
+                        <li><a href="notifications.html" class="active"><span>🔔</span> Notifications</a></li>
+                        <li><a href="#logout"><span>🚪</span> Logout</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <section class="account-content">
+                <div class="content-box">
+                    <h1>Notifications</h1>
+                    
+                    <ul class="notification-list">
+                        <li class="notification-item unread">
+                            <div class="notification-icon icon-adopt">❤️</div>
+                            <div class="notification-content">
+                                <h4>Adoption Request Approved</h4>
+                                <p>Your request to adopt 'Milo' has been approved by The Voice Foundation.</p>
+                            </div>
+                            <div class="notification-time">5m ago</div>
+                        </li>
+                        <li class="notification-item">
+                            <div class="notification-icon icon-donate">💳</div>
+                            <div class="notification-content">
+                                <h4>Donation Received</h4>
+                                <p>Thank you for your donation of 500 ฿.</p>
+                            </div>
+                            <div class="notification-time">2 days ago</div>
+                        </li>
+                        <li class="notification-item">
+                            <div class="notification-icon icon-adopt">🚚</div>
+                            <div class="notification-content">
+                                <h4>'Brownie' has been delivered!</h4>
+                                <p>We hope you and Brownie have a wonderful time together.</p>
+                            </div>
+                            <div class="notification-time">1 week ago</div>
+                        </li>
+                        <li class="notification-item">
+                            <div class="notification-icon icon-system">👋</div>
+                            <div class="notification-content">
+                                <h4>Welcome to Pawfect Home!</h4>
+                                <p>We're happy to have you join our community.</p>
+                            </div>
+                            <div class="notification-time">3 weeks ago</div>
+                        </li>
+                    </ul>
+
+                </div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

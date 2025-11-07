@@ -1,0 +1,615 @@
+/* Import Google Font */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+/* CSS Variables (ดึงสีมาจากดีไซน์) */
+:root {
+    --bg-light-blue: #EBF7FF;
+    --bg-light-green: #E6F5F3;
+    --bg-light-yellow: #FFF9E6;
+    --bg-light-purple: #F4EEFF;
+    --text-dark: #333;
+    --text-secondary: #555;
+    --brand-color: #4A90E2;
+    --white: #FFFFFF;
+    --border-light: #E0E0E0;
+    --border-radius: 20px;
+}
+
+/* --- Global Styles --- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Nunito', sans-serif;
+    background-color: #FAFAFD;
+    color: var(--text-dark);
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+a {
+    text-decoration: none;
+    color: var(--brand-color);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* --- Header / Navigation --- */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 0;
+    margin-bottom: 10px; /* เพิ่มระยะห่างด้านล่าง */
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--text-dark);
+}
+
+.logo-icon {
+    font-size: 2rem;
+    margin-right: 10px;
+}
+
+.main-nav ul {
+    display: flex;
+    list-style: none;
+    gap: 25px;
+}
+
+.main-nav a {
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: color 0.3s ease;
+}
+
+.main-nav a:hover,
+.main-nav a.active { /* สไตล์สำหรับหน้าปัจจุบัน */
+    color: var(--text-dark);
+    font-weight: 700;
+}
+
+.user-nav ul {
+    display: flex;
+    list-style: none;
+    gap: 20px;
+    align-items: center;
+}
+
+.user-nav a {
+    font-size: 1.5rem;
+    color: var(--text-secondary);
+}
+
+/* --- Buttons --- */
+.btn {
+    display: inline-block;
+    background-color: var(--white);
+    color: var(--text-dark);
+    padding: 12px 25px;
+    border-radius: 50px;
+    font-weight: 700;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    border: none;
+    cursor: pointer;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+}
+
+.btn-primary {
+    background-color: var(--brand-color);
+    color: var(--white);
+}
+
+/* --- Hero Section (Homepage) --- */
+.hero {
+    background-color: var(--bg-light-blue);
+    border-radius: var(--border-radius);
+    padding: 40px 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.hero-text { flex-basis: 50%; }
+.hero-text h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    line-height: 1.2;
+}
+.hero-text p {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    margin-bottom: 30px;
+}
+.hero-buttons { display: flex; gap: 15px; }
+.hero-image { font-size: 10rem; }
+
+/* --- Features Section (Homepage) --- */
+.features { margin-top: 40px; }
+.features h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 30px;
+}
+.feature-cards-container {
+    display: flex;
+    justify-content: space-between;
+    gap: 25px;
+}
+.feature-card {
+    flex-basis: 32%;
+    border-radius: var(--border-radius);
+    padding: 25px;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    color: var(--text-dark); /* ทำให้ลิงก์ไม่เป็นสีฟ้า */
+}
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+}
+.feature-card .icon { font-size: 4rem; height: 80px; }
+.feature-card h3 { font-size: 1.3rem; font-weight: 700; margin-top: 15px; }
+.card-lost-found { background-color: var(--bg-light-yellow); }
+.card-adoption { background-color: var(--bg-light-green); }
+.card-shelter { background-color: var(--bg-light-purple); }
+
+
+/* === สไตล์สำหรับหน้าใหม่ === */
+
+/* --- Page Header --- */
+.page-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+.page-header h1 {
+    font-size: 2.5rem;
+    font-weight: 800;
+}
+.page-header p {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin: 10px auto 0;
+}
+
+/* --- Form Styles (lost-found.html) --- */
+.form-container {
+    max-width: 800px;
+    margin: 0 auto 40px;
+    padding: 30px;
+    background-color: var(--white);
+    border-radius: var(--border-radius);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.07);
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.form-group input[type="text"],
+.form-group input[type="date"],
+.form-group input[type="tel"],
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--brand-color);
+    box-shadow: 0 0 5px rgba(74, 144, 226, 0.3);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.radio-group {
+    display: flex;
+    gap: 15px;
+}
+.radio-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    cursor: pointer;
+    flex-grow: 1;
+    justify-content: center;
+}
+.radio-group input[type="radio"] {
+    display: none; /* ซ่อนปุ่ม radio เดิม */
+}
+.radio-group input[type="radio"]:checked + span {
+    font-weight: 700;
+    color: var(--brand-color);
+}
+.radio-group label:has(input[type="radio"]:checked) {
+     border-color: var(--brand-color);
+     background-color: #f0f6ff;
+}
+
+/* --- Adoption Gallery (adoption.html) --- */
+.filter-bar {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.filter-bar .btn {
+    background-color: var(--white);
+    color: var(--text-secondary);
+}
+
+.filter-bar .btn.active {
+    background-color: var(--brand-color);
+    color: var(--white);
+}
+
+.pet-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 25px;
+    margin-bottom: 40px;
+}
+
+.pet-card {
+    background-color: var(--white);
+    border-radius: var(--border-radius);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.pet-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.pet-card-image {
+    height: 220px;
+    background-color: var(--bg-light-yellow); /* สี placeholder */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    color: #ccc;
+}
+/* ถ้ามีรูปจริง ใช้แบบนี้แทน
+.pet-card-image img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+}
+*/
+
+.pet-card-info {
+    padding: 20px;
+}
+
+.pet-card-info h3 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.pet-card-info p {
+    color: var(--text-secondary);
+    margin-bottom: 15px;
+    font-size: 0.95rem;
+}
+
+.pet-card-info .btn {
+    width: 100%;
+    text-align: center;
+}
+
+/* === สไตล์สำหรับหน้า Account (Profile, History, etc.) === */
+
+.account-layout {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+    margin-bottom: 40px;
+}
+
+/* --- Account Sidebar Menu --- */
+.account-sidebar {
+    flex-basis: 260px; /* ความกว้างของ sidebar */
+    flex-shrink: 0;
+    background-color: var(--white);
+    border-radius: var(--border-radius);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+    padding: 20px;
+}
+
+.account-sidebar-user {
+    text-align: center;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-light);
+    margin-bottom: 20px;
+}
+
+.account-sidebar-user .avatar {
+    font-size: 3rem;
+    width: 80px;
+    height: 80px;
+    background-color: var(--bg-light-purple);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 10px;
+}
+
+.account-sidebar-user h3 {
+    font-weight: 700;
+    font-size: 1.2rem;
+}
+
+.account-sidebar-user p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.account-sidebar-nav ul {
+    list-style: none;
+}
+
+.account-sidebar-nav li {
+    margin-bottom: 5px;
+}
+
+.account-sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-radius: 10px;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.account-sidebar-nav a:hover {
+    background-color: #f4f4f7;
+    color: var(--text-dark);
+}
+
+.account-sidebar-nav a.active {
+    background-color: var(--bg-light-blue);
+    color: var(--brand-color);
+    font-weight: 700;
+}
+
+/* --- Account Content Area --- */
+.account-content {
+    flex-grow: 1;
+}
+
+.content-box {
+    background-color: var(--white);
+    padding: 30px;
+    border-radius: var(--border-radius);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.07);
+}
+
+.content-box h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin-bottom: 25px;
+}
+
+/* --- History Table --- */
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.history-table th,
+.history-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.history-table th {
+    font-weight: 700;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+}
+
+.history-table td {
+    font-weight: 600;
+}
+
+.history-table .pet-name {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.history-table .pet-avatar {
+    font-size: 1.5rem;
+    width: 40px;
+    height: 40px;
+    background-color: var(--bg-light-yellow);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.status-badge {
+    padding: 5px 12px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.status-completed {
+    background-color: var(--bg-light-green);
+    color: #005A4D;
+}
+.status-pending {
+    background-color: var(--bg-light-yellow);
+    color: #795502;
+}
+.status-cancelled {
+    background-color: #FDEEEE;
+    color: #C0392B;
+}
+
+/* --- Delivery Tracker --- */
+.delivery-tracker {
+    list-style: none;
+    padding-left: 20px;
+}
+.delivery-tracker .step {
+    position: relative;
+    padding-left: 40px;
+    padding-bottom: 30px;
+    border-left: 3px solid var(--border-light);
+}
+.delivery-tracker .step:last-child {
+    border-left: 3px solid transparent;
+    padding-bottom: 10px;
+}
+
+.delivery-tracker .step-icon {
+    position: absolute;
+    left: -21.5px; /* (Icon width / 2) + border width */
+    top: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--border-light);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.delivery-tracker .step-content h4 {
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+.delivery-tracker .step-content p {
+    color: var(--text-secondary);
+}
+
+/* Completed Step */
+.delivery-tracker .step.completed {
+    border-left-color: var(--brand-color);
+}
+.delivery-tracker .step.completed .step-icon {
+    background-color: var(--brand-color);
+    color: var(--white);
+}
+.delivery-tracker .step.completed h4 {
+    color: var(--text-dark);
+}
+/* Active Step */
+.delivery-tracker .step.active .step-icon {
+    background-color: var(--white);
+    border: 3px solid var(--brand-color);
+    color: var(--brand-color);
+}
+.delivery-tracker .step.active h4 {
+    color: var(--brand-color);
+}
+
+
+/* --- Notification List --- */
+.notification-list {
+    list-style: none;
+}
+.notification-item {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    border-bottom: 1px solid var(--border-light);
+}
+.notification-item:last-child {
+    border-bottom: none;
+}
+
+.notification-item.unread {
+    background-color: var(--bg-light-blue);
+    border-radius: 10px;
+}
+
+.notification-icon {
+    font-size: 1.5rem;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.icon-adopt { background-color: var(--bg-light-green); color: #005A4D; }
+.icon-donate { background-color: var(--bg-light-purple); color: #4A00E0; }
+.icon-system { background-color: var(--bg-light-yellow); color: #795502; }
+
+.notification-content h4 {
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 3px;
+}
+.notification-content p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+.notification-time {
+    margin-left: auto;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+}
