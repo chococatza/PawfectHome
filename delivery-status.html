@@ -10,7 +10,14 @@
     
     <header class="container">
         <a href="index.html" class="logo"><span class="logo-icon">🐾</span> Pawfect Home</a>
-        <nav class="main-nav"><ul>...</ul></nav>
+        <nav class="main-nav">
+            <ul>
+                <li><a href="lost-found.html">Lost & Found</a></li>
+                <li><a href="adoption.html">Adoption</a></li>
+                <li><a href="shelters.html">Shelters</a></li>
+                <li><a href="donations.html">Donations</a></li>
+            </ul>
+        </nav>
         <nav class="user-nav">
             <ul>
                 <li><a href="delivery-status.html" title="Delivery Status">🚚</a></li>
@@ -27,7 +34,8 @@
             <aside class="account-sidebar">
                 <div class="account-sidebar-user">
                     <div class="avatar">👤</div>
-                    <h3>User Name</h3>
+                    <h3 id="sidebar-user-name">Loading...</h3>
+                    <p id="sidebar-user-email">...</p>
                 </div>
                 <nav class="account-sidebar-nav">
                     <ul>
@@ -36,7 +44,7 @@
                         <li><a href="delivery-status.html" class="active"><span>🚚</span> Delivery Status</a></li>
                         <li><a href="transactions.html"><span>💳</span> Transactions</a></li>
                         <li><a href="notifications.html"><span>🔔</span> Notifications</a></li>
-                        <li><a href="#logout"><span>🚪</span> Logout</a></li>
+                        <li><a href="logout.php"><span>🚪</span> Logout</a></li>
                     </ul>
                 </nav>
             </aside>
@@ -44,49 +52,122 @@
             <section class="account-content">
                 <div class="content-box">
                     <h1>Delivery Status</h1>
-                    <p style="color: var(--text-secondary); margin-top: -20px; margin-bottom: 30px;">
+                    <p id="delivery-subtitle" style="color: var(--text-secondary); margin-top: -20px; margin-bottom: 30px;">
                         Tracking your new friend's journey home.
                     </p>
                     
-                    <h3>Tracking for: <strong>Brownie</strong> (ID: #ADOPT-123)</h3>
+                    <ul id="delivery-tracker-list" class="delivery-tracker" style="margin-top: 20px;">
+                        </ul>
                     
-
-[Image of delivery status timeline]
-
-                    <ul class="delivery-tracker" style="margin-top: 20px;">
-                        <li class="step completed">
-                            <span class="step-icon">✔</span>
-                            <div class="step-content">
-                                <h4>Delivered</h4>
-                                <p>Oct 26, 2025 - 11:30 AM</p>
-                            </div>
-                        </li>
-                        <li class="step completed">
-                            <span class="step-icon">🚚</span>
-                            <div class="step-content">
-                                <h4>In Transit</h4>
-                                <p>Oct 26, 2025 - 08:00 AM</p>
-                            </div>
-                        </li>
-                        <li class="step completed">
-                            <span class="step-icon">📦</span>
-                            <div class="step-content">
-                                <h4>Preparing for Travel</h4>
-                                <p>Oct 25, 2025 - 04:00 PM</p>
-                            </div>
-                        </li>
-                        <li class="step completed">
-                            <span class="step-icon">❤️</span>
-                            <div class="step-content">
-                                <h4>Adoption Request Approved</h4>
-                                <p>Oct 25, 2025 - 09:00 AM</p>
-                            </div>
-                        </li>
-                    </ul>
+                    <div id="delivery-loading" style="text-align: center;">
+                        <p>Loading delivery status...</p>
+                    </div>
 
                 </div>
             </section>
         </div>
     </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            
+                        // --- ‼️ (โค้ดสำหรับดึง Sidebar) ‼️ ---
+            const sidebarName = document.getElementById('sidebar-user-name');
+            const sidebarEmail = document.getElementById('sidebar-user-email');
+
+            fetch('api/get_profile.php')
+                .then(response => {
+                    if (!response.ok) {
+                        if (response.status === 401) window.location.href = 'login.html';
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        sidebarName.textContent = data.user.name;
+                        sidebarEmail.textContent = data.user.email;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching sidebar profile:', error);
+                    sidebarName.textContent = 'Error';
+                });
+            // --- ‼️ (จบโค้ด Sidebar) ‼️ ---
+
+            const listContainer = document.getElementById('delivery-tracker-list');
+            const loadingDiv = document.getElementById('delivery-loading');
+            const subtitle = document.getElementById('delivery-subtitle');
+
+            // 5. ยิง Fetch! ไปยัง API ที่เราเพิ่งสร้าง
+            fetch('api/get_delivery_status.php')
+                .then(response => {
+                    if (!response.ok) {
+                        if (response.status === 401) window.location.href = 'login.html';
+                        throw new Error('Could not fetch status.');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        // 6. ถ้า "เจอ" ข้อมูล
+                        loadingDiv.style.display = 'none'; // ซ่อน "Loading..."
+                        subtitle.textContent = `Tracking for: ${data.pet_name} (ID: #ADOPT-${data.request_id})`;
+                        
+                        // 7. (Logic จำลอง) วาด Timeline ตาม Status
+                        let stepsHTML = '';
+                        
+                        // (ขั้นที่ 1: อนุมัติ)
+                        stepsHTML += `
+                            <li class="step completed">
+                                <span class="step-icon">❤️</span>
+                                <div class="step-content">
+                                    <h4>Adoption Request Approved</h4>
+                                    <p>${new Date(data.request_date).toLocaleDateString()}</p>
+                                </div>
+                            </li>`;
+                        
+                        // (ขั้นที่ 2: กำลังส่ง)
+                        if (data.request_status === 'In Transit' || data.request_status === 'Delivered') {
+                            stepsHTML += `
+                                <li class="step completed">
+                                    <span class="step-icon">📦</span>
+                                    <div class="step-content">
+                                        <h4>Preparing for Travel</h4>
+                                    </div>
+                                </li>
+                                <li class="step active">
+                                    <span class="step-icon">🚚</span>
+                                    <div class="step-content">
+                                        <h4>In Transit</h4>
+                                        <p>Your new friend is on the way!</p>
+                                    </div>
+                                </li>`;
+                        }
+                        
+                        // (ขั้นที่ 3: ส่งแล้ว)
+                        if (data.request_status === 'Delivered') {
+                             stepsHTML += `
+                                <li class="step completed">
+                                    <span class="step-icon">✔</span>
+                                    <div class="step-content">
+                                        <h4>Delivered</h4>
+                                    </div>
+                                </li>`;
+                        }
+
+                        listContainer.innerHTML = stepsHTML;
+
+                    } else {
+                        // 8. ถ้า "ไม่เจอ" ข้อมูล
+                        loadingDiv.innerHTML = `<p>${data.message}</p>`;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching delivery:', error);
+                    loadingDiv.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+                });
+        });
+    </script>
+
 </body>
 </html>

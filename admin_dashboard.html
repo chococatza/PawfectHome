@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Pawfect Home</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* --- CSS สำหรับหน้า Admin --- */
+        .admin-dashboard-layout { display: flex; gap: 20px; padding: 20px; }
+        .admin-sidebar { flex: 0 0 200px; background-color: #f8f8f8; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .admin-sidebar h2 { margin-top: 0; color: #333; font-size: 1.2rem; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 15px; }
+        .admin-sidebar nav ul { list-style: none; padding: 0; margin: 0; }
+        .admin-sidebar nav ul li a { display: block; padding: 8px 0; color: #555; text-decoration: none; font-weight: bold; }
+        .admin-sidebar nav ul li a:hover, .admin-sidebar nav ul li a.active { color: #ff7f50; }
+
+        .admin-content { flex-grow: 1; background-color: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .admin-content h1 { color: #333; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        
+        .admin-dashboard-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .admin-dashboard-table th, .admin-dashboard-table td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 0.9rem; }
+        .admin-dashboard-table th { background-color: #f2f2f2; font-weight: bold; color: #555; }
+        .admin-dashboard-table tr:nth-child(even) { background-color: #f9f9f9; }
+        .admin-dashboard-table tr:hover { background-color: #f1f1f1; }
+
+        .form-box { background: #f9f9f9; padding: 15px; margin-bottom: 20px; border-radius: 8px; border: 1px solid #eee; }
+        
+        .action-btn { padding: 6px 10px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem; margin-right: 5px; }
+        .approve-btn { background-color: #28a745; color: white; }
+        .reject-btn { background-color: #dc3545; color: white; }
+        
+        .pending-status { background-color: #ffc107; color: #333; padding: 3px 8px; border-radius: 4px; }
+        .approved-status { background-color: #28a745; color: white; padding: 3px 8px; border-radius: 4px; }
+        .rejected-status, .cancelled-status { background-color: #6c757d; color: white; padding: 3px 8px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <header class="main-header">
+        <div class="container">
+            <div class="header-content">
+                <a href="index.html" class="logo">Pawfect Home (Admin)</a>
+                <nav class="main-nav">
+                    <ul>
+                        <li><a href="logout.php">Logout</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="container admin-dashboard-layout">
+        <aside class="admin-sidebar">
+            <h2>Admin Menu</h2>
+            <nav>
+                <ul>
+                    <li><a href="#" id="menu-requests" class="active">Adoption Requests</a></li>
+                    <li><a href="#" id="menu-pets">Manage Pets</a></li>
+                    <li><a href="#" id="menu-shelters">Manage Shelters</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <section class="admin-content">
+            
+            <div id="section-requests">
+                <h1>Manage Adoption Requests</h1>
+                <table class="admin-dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>Req ID</th>
+                            <th>User Name</th>
+                            <th>Pet Name</th>
+                            <th>Shelter</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="requests-table-body">
+                        </tbody>
+                    <tfoot id="requests-table-footer">
+                        <tr><td colspan="7">Loading adoption requests...</td></tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div id="section-pets" style="display: none;">
+                <h1>Manage Pets</h1>
+                
+                <div class="form-box">
+                    <h3 id="pet-form-title">Add New Pet</h3>
+                    <form id="pet-form">
+                        <input type="hidden" name="pet_id" id="pet_id"> 
+                        
+                        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                            <input type="text" name="pet_name" id="pet_name" placeholder="Pet Name" required style="padding: 8px; flex: 1;">
+                            <select name="pet_type" id="pet_type" required style="padding: 8px; flex: 1;">
+                                <option value="Dog">Dog</option>
+                                <option value="Cat">Cat</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <input type="text" name="breed" id="pet_breed" placeholder="Breed" required style="padding: 8px; flex: 1;">
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                            <select name="gender" id="pet_gender" style="padding: 8px; flex: 1;">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                            <input type="text" name="age" id="pet_age" placeholder="Age (e.g. 2 years)" style="padding: 8px; flex: 1;">
+                            <select name="pet_status" id="pet_status" style="padding: 8px; flex: 1;">
+                                <option value="Available">Available</option>
+                                <option value="Adopted">Adopted</option>
+                            </select>
+                        </div>
+
+                        <div style="margin-bottom: 10px;">
+                            <label>Shelter:</label>
+                            <select name="shelter_id" id="pet_shelter_id" required style="padding: 8px; width: 100%;">
+                                <option value="">Loading Shelters...</option>
+                            </select>
+                        </div>
+
+                        <div style="margin-bottom: 10px;">
+                            <label>Photo:</label>
+                            <input type="file" name="pet_photo" id="pet_photo">
+                        </div>
+
+                        <button type="submit" class="action-btn approve-btn">Save Pet</button>
+                        <button type="button" class="action-btn" onclick="resetPetForm()">Cancel</button>
+                    </form>
+                </div>
+
+                <table class="admin-dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Image</th>
+                            <th>Name</th>
+                            <th>Type/Breed</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pets-table-body"></tbody>
+                </table>
+            </div>
+
+            <div id="section-shelters" style="display: none;">
+                <h1>Manage Shelters</h1>
+
+                <div class="form-box">
+                    <h3 id="shelter-form-title">Add New Shelter</h3>
+                    <form id="shelter-form">
+                        <input type="hidden" name="shelter_id" id="shelter_id">
+                        
+                        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                            <input type="text" name="shelter_name" id="shelter_name" placeholder="Shelter Name" required style="padding: 8px; width: 50%;">
+                            <input type="text" name="shelter_contact" id="shelter_contact" placeholder="Phone/Contact" required style="padding: 8px;">
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <textarea name="shelter_address" id="shelter_address" placeholder="Address" rows="2" style="width: 100%; padding: 8px;"></textarea>
+                        </div>
+
+                        <button type="submit" class="action-btn approve-btn">Save Shelter</button>
+                        <button type="button" class="action-btn" onclick="resetShelterForm()">Cancel</button>
+                    </form>
+                </div>
+
+                <table class="admin-dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Contact</th>
+                            <th>Address</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="shelters-table-body"></tbody>
+                </table>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            
+            // --- 0. Navigation Logic (สลับหน้า) ---
+            const menuRequests = document.getElementById('menu-requests');
+            const menuPets = document.getElementById('menu-pets');
+            const menuShelters = document.getElementById('menu-shelters');
+            
+            const sectionRequests = document.getElementById('section-requests');
+            const sectionPets = document.getElementById('section-pets');
+            const sectionShelters = document.getElementById('section-shelters');
+
+            function showSection(sectionName) {
+                // Hide all
+                sectionRequests.style.display = 'none';
+                sectionPets.style.display = 'none';
+                sectionShelters.style.display = 'none';
+                
+                menuRequests.classList.remove('active');
+                menuPets.classList.remove('active');
+                menuShelters.classList.remove('active');
+
+                // Show selected
+                if (sectionName === 'requests') {
+                    sectionRequests.style.display = 'block';
+                    menuRequests.classList.add('active');
+                    loadAdoptionRequests(); 
+                } else if (sectionName === 'pets') {
+                    sectionPets.style.display = 'block';
+                    menuPets.classList.add('active');
+                    loadPets();
+                    loadShelterOptions();
+                } else if (sectionName === 'shelters') {
+                    sectionShelters.style.display = 'block';
+                    menuShelters.classList.add('active');
+                    loadShelters();
+                }
+            }
+
+            menuRequests.addEventListener('click', () => showSection('requests'));
+            menuPets.addEventListener('click', () => showSection('pets'));
+            menuShelters.addEventListener('click', () => showSection('shelters'));
+
+
+            // --- 1. REQUESTS LOGIC ---
+            const requestsTableBody = document.getElementById('requests-table-body');
+            const requestsTableFooter = document.getElementById('requests-table-footer');
+
+            function loadAdoptionRequests() {
+                requestsTableBody.innerHTML = ''; 
+                requestsTableFooter.style.display = 'table-row-group'; 
+
+                fetch('api/get_admin_dashboard_data.php')
+                    .then(response => {
+                        if (response.status === 401 || response.status === 403) {
+                            alert('Access Denied: Admin only.');
+                            window.location.href = 'login.html';
+                            return Promise.reject('Auth failed');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.success && data.requests.length > 0) {
+                            requestsTableFooter.style.display = 'none';
+                            data.requests.forEach(req => {
+                                const row = document.createElement('tr');
+                                let statusClass = '';
+                                if (req.request_status === 'Pending') statusClass = 'pending-status';
+                                else if (req.request_status === 'Approved') statusClass = 'approved-status';
+                                else if (req.request_status === 'Rejected') statusClass = 'rejected-status';
+                                else if (req.request_status === 'Cancelled') statusClass = 'cancelled-status';
+
+                                row.innerHTML = `
+                                    <td>${req.request_id}</td>
+                                    <td>${req.user_name}</td>
+                                    <td>${req.pet_name}</td>
+                                    <td>${req.shelter_name}</td>
+                                    <td>${req.request_date_formatted}</td>
+                                    <td><span class="${statusClass}">${req.request_status}</span></td>
+                                    <td>
+                                        ${req.request_status === 'Pending' ? `
+                                            <button class="action-btn approve-btn" data-request-id="${req.request_id}" data-action="Approved">Approve</button>
+                                            <button class="action-btn reject-btn" data-request-id="${req.request_id}" data-action="Rejected">Reject</button>
+                                        ` : '-'}
+                                    </td>
+                                `;
+                                requestsTableBody.appendChild(row);
+                            });
+                        } else if (data.success) {
+                            requestsTableFooter.innerHTML = `<tr><td colspan="7">No adoption requests found.</td></tr>`;
+                        } else {
+                            requestsTableFooter.innerHTML = `<tr><td colspan="7" style="color: red;">Error: ${data.error}</td></tr>`;
+                        }
+                    })
+                    .catch(error => console.error('Fetch error:', error));
+            }
+
+            // Approve/Reject Listener
+            requestsTableBody.addEventListener('click', function(e) {
+                if (e.target.classList.contains('action-btn')) {
+                    const requestId = e.target.dataset.requestId;
+                    const action = e.target.dataset.action;
+
+                    if (!confirm(`Confirm to ${action}?`)) return;
+
+                    const formData = new FormData();
+                    formData.append('request_id', requestId);
+                    formData.append('action', action);
+
+                    fetch('api/update_adoption_request_status.php', { method: 'POST', body: formData })
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.success) {
+                                alert('Success!');
+                                loadAdoptionRequests();
+                            } else {
+                                alert('Error: ' + data.error);
+                            }
+                        });
+                }
+            });
+
+
+            // --- 2. PETS LOGIC ---
+            function loadPets() {
+                fetch('api/get_pets_admin.php')
+                    .then(res => res.json())
+                    .then(data => {
+                        const tbody = document.getElementById('pets-table-body');
+                        tbody.innerHTML = '';
+                        if(data.length === 0) {
+                             tbody.innerHTML = '<tr><td colspan="6">No pets found.</td></tr>';
+                             return;
+                        }
+                        data.forEach(pet => {
+                            const row = `
+                                <tr>
+                                    <td>${pet.pet_id}</td>
+                                    <td>${pet.image_url ? '<img src="'+pet.image_url+'" width="50">' : '-'}</td>
+                                    <td>${pet.pet_name}</td>
+                                    <td>${pet.pet_type} / ${pet.breed}</td>
+                                    <td>${pet.pet_status}</td>
+                                    <td>
+                                        <button class="action-btn" onclick='editPet(${JSON.stringify(pet)})'>Edit</button>
+                                        <button class="action-btn reject-btn" onclick="deletePet(${pet.pet_id})">Delete</button>
+                                    </td>
+                                </tr>
+                            `;
+                            tbody.innerHTML += row;
+                        });
+                    });
+            }
+
+            function loadShelterOptions() {
+                fetch('api/get_shelters_admin.php')
+                    .then(res => res.json())
+                    .then(data => {
+                        const select = document.getElementById('pet_shelter_id');
+                        select.innerHTML = '<option value="">Select Shelter</option>';
+                        data.forEach(s => {
+                            select.innerHTML += `<option value="${s.shelter_id}">${s.shelter_name}</option>`;
+                        });
+                    });
+            }
+
+            // Global functions for Pet (Edit/Delete/Reset)
+            window.editPet = function(pet) {
+                document.getElementById('pet_id').value = pet.pet_id;
+                document.getElementById('pet_name').value = pet.pet_name;
+                document.getElementById('pet_type').value = pet.pet_type;
+                document.getElementById('pet_breed').value = pet.breed;
+                document.getElementById('pet_gender').value = pet.gender;
+                document.getElementById('pet_age').value = pet.age;
+                document.getElementById('pet_status').value = pet.pet_status;
+                document.getElementById('pet_shelter_id').value = pet.shelter_id;
+                document.getElementById('pet-form-title').innerText = "Edit Pet (ID: " + pet.pet_id + ")";
+            }
+            window.resetPetForm = function() {
+                document.getElementById('pet-form').reset();
+                document.getElementById('pet_id').value = '';
+                document.getElementById('pet-form-title').innerText = "Add New Pet";
+            }
+            window.deletePet = function(id) {
+                if(confirm('Delete this pet?')) {
+                    const formData = new FormData();
+                    formData.append('pet_id', id);
+                    fetch('api/delete_pet.php', { method: 'POST', body: formData })
+                        .then(res => res.json()).then(data => {
+                            if(data.success) loadPets(); else alert(data.error);
+                        });
+                }
+            }
+            // Save Pet
+            document.getElementById('pet-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                fetch('api/save_pet.php', { method: 'POST', body: formData })
+                    .then(res => res.json()).then(data => {
+                        if(data.success) { alert('Saved!'); resetPetForm(); loadPets(); }
+                        else { alert('Error: ' + data.error); }
+                    });
+            });
+
+
+            // --- 3. SHELTERS LOGIC ---
+            function loadShelters() {
+                fetch('api/get_shelters_admin.php')
+                    .then(res => res.json())
+                    .then(data => {
+                        const tbody = document.getElementById('shelters-table-body');
+                        tbody.innerHTML = '';
+                        if(data.length === 0) {
+                             tbody.innerHTML = '<tr><td colspan="5">No shelters found.</td></tr>';
+                             return;
+                        }
+                        data.forEach(s => {
+                            const row = `
+                                <tr>
+                                    <td>${s.shelter_id}</td>
+                                    <td>${s.shelters_name}</td>
+                                    <td>${s.phone}</td>
+                                    <td>${s.address}</td>
+                                    <td>
+                                        <button class="action-btn" onclick='editShelter(${JSON.stringify(s)})'>Edit</button>
+                                        <button class="action-btn reject-btn" onclick="deleteShelter(${s.shelter_id})">Delete</button>
+                                    </td>
+                                </tr>
+                            `;
+                            tbody.innerHTML += row;
+                        });
+                    });
+            }
+
+            window.editShelter = function(s) {
+                document.getElementById('shelter_id').value = s.shelter_id;
+                document.getElementById('shelter_name').value = s.shelter_name;
+                document.getElementById('shelter_contact').value = s.shelter_contact;
+                document.getElementById('shelter_address').value = s.shelter_address;
+                document.getElementById('shelter-form-title').innerText = "Edit Shelter (ID: " + s.shelter_id + ")";
+            }
+            window.resetShelterForm = function() {
+                document.getElementById('shelter-form').reset();
+                document.getElementById('shelter_id').value = '';
+                document.getElementById('shelter-form-title').innerText = "Add New Shelter";
+            }
+            window.deleteShelter = function(id) {
+                if(confirm('Delete this shelter?')) {
+                    const formData = new FormData();
+                    formData.append('shelter_id', id);
+                    fetch('api/delete_shelter.php', { method: 'POST', body: formData })
+                        .then(res => res.json()).then(data => {
+                            if(data.success) loadShelters(); else alert(data.error);
+                        });
+                }
+            }
+            // Save Shelter
+            document.getElementById('shelter-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                fetch('api/save_shelter.php', { method: 'POST', body: formData })
+                    .then(res => res.json()).then(data => {
+                        if(data.success) { alert('Saved!'); resetShelterForm(); loadShelters(); }
+                        else { alert('Error: ' + data.error); }
+                    });
+            });
+
+
+            // --- Start: Load Default Section ---
+            loadAdoptionRequests();
+        });
+    </script>
+</body>
+</html>

@@ -3,19 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Details: Brownie - Pawfect Home</title>
+    <title>Pet Details - Pawfect Home</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
     <header class="container">
-        <a href="index.html" class="logo">
-            <span class="logo-icon">🐾</span> Pawfect Home
-        </a>
+        <a href="index.html" class="logo"><span class="logo-icon">🐾</span> Pawfect Home</a>
         <nav class="main-nav">
             <ul>
                 <li><a href="lost-found.html">Lost & Found</a></li>
-                <li><a href="adoption.html" class="active">Adoption</a></li>
+                <li><a href="adoption.html">Adoption</a></li>
                 <li><a href="shelters.html">Shelters</a></li>
                 <li><a href="donations.html">Donations</a></li>
             </ul>
@@ -32,47 +30,145 @@
 
     <main class="container">
 
-        <section class="pet-detail-container">
+        <section id="pet-detail-content" class="pet-detail-container">
             
-            <div class="pet-detail-image">
-                🐶
-                </div>
-
-            <div class="pet-detail-info">
-                <h1>Brownie</h1>
-                <div class="tags">
-                    <span class="tag">Mixed Breed</span>
-                    <span class="tag">Male</span>
-                    <span class="tag">2 Years Old</span>
-                </div>
-
-                <h3>About Brownie</h3>
-                <p>
-                    Brownie is an extremely friendly and playful dog. He loves to run in the yard
-                    and adores treats. He gets along well with people and is waiting for a kind
-                    owner to give him a loving home.
-                </p>
-
-                <h3>Health Information</h3>
-                <p>
-                    - Neutered<br>
-                    - Fully Vaccinated
-                </p>
-
-                <div class="shelter-info-box">
-                    <h3>From: Warm Paws Shelter</h3>
-                    <p><strong>Address:</strong> 123 Sukhumvit Rd, Bangkok</p>
-                    <p><strong>Contact:</strong> 081-234-5678</p>
-                </div>
-
-                <a href="#request-adopt" class="btn btn-primary" style="width: 100%; text-align: center; margin-top: 25px; padding: 15px;">
-                    Request to Adopt
-                </a>
+            <div id="pet-detail-loading" style="width:100%; text-align: center;">
+                <h2>Loading Pet Details...</h2>
             </div>
-
-        </section>
+            
+            </section>
 
     </main>
+
+    <script>
+        // ฟังก์ชันสำหรับ "วาด" หน้าเว็บ เมื่อได้ข้อมูล
+        function renderPetDetails(pet) {
+            const container = document.getElementById('pet-detail-content');
+            
+            // (pet.shelter.name คือตัวแปรที่เรา "สมมติ" ว่า API ส่งกลับมา)
+            const petHTML = `
+                <div class="pet-detail-image">
+                    ${pet.image_url ? `<img src="${pet.image_url}" alt="${pet.pet_name}">` : (pet.pet_type === 'Dog' ? '🐶' : '🐱')}
+                </div>
+                <div class="pet-detail-info">
+                    <h1>${pet.pet_name}</h1>
+                    <div class="tags">
+                        <span class="tag">${pet.breed}</span>
+                        <span class="tag">${pet.gender}</span>
+                        <span class="tag">${pet.age}</span>
+                    </div>
+
+                    <h3>About ${pet.name}</h3>
+                    <p>${pet.details || 'No details available.'}</p>
+
+                    <h3>Health Information</h3>
+                    <p>${pet.health_info || 'N/A'}</p>
+
+                    <div class="shelter-info-box">
+                        <h3>From: ${pet.shelter.name}</h3>
+                        <p><strong>Contact:</strong> ${pet.shelter.contact}</p>
+                    </div>
+
+                    <a href="#request-adopt" 
+                       id="adopt-button"
+                       class="btn btn-primary" 
+                       data-pet-id="${pet.id}" 
+                       data-shelter-id="${pet.shelter_id}"
+                       style="width: 100%; text-align: center; margin-top: 25px; padding: 15px;">
+                        Request to Adopt
+                    </a>
+                    <div id="adopt-message" style="margin-top: 15px; text-align: center;"></div>
+                </div>
+            `;
+            
+            // ล้าง "Loading..." แล้วยัด HTML จริงเข้าไป
+            container.innerHTML = petHTML;
+            
+            // 5. เมื่อ "วาด" ปุ่มเสร็จแล้ว ค่อยผูก Event ให้ปุ่ม
+            attachAdoptButtonEvent();
+        }
+
+        // ฟังก์ชันสำหรับ "ผูก Event" ให้ปุ่ม Adopt
+        function attachAdoptButtonEvent() {
+            const adoptButton = document.getElementById('adopt-button');
+            const adoptMessage = document.getElementById('adopt-message');
+
+            adoptButton.addEventListener('click', function(e) {
+                e.preventDefault(); // กันลิงก์กระโดด
+                
+                adoptButton.disabled = true;
+                adoptButton.textContent = 'Sending Request...';
+
+                // 6. ดึง ID มาจาก data-attributes
+                const petId = this.dataset.petId;
+                const shelterId = this.dataset.shelterId;
+
+                const formData = new FormData();
+                formData.append('pet_id', petId);
+                formData.append('shelter_id', shelterId);
+
+                // 7. ยิง Fetch! (แบบ POST) ไปยัง API (request_adopt.php)
+                fetch('api/request_adopt.php', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        adoptMessage.style.color = 'green';
+                        adoptMessage.textContent = data.message;
+                        adoptButton.textContent = 'Request Sent!';
+                        // ย้ายหน้าไปดูประวัติ
+                        setTimeout(() => {
+                            window.location.href = 'adoption-history.html';
+                        }, 2000); // หน่วงเวลา 2 วิ
+                    } else {
+                        // ล้มเหลว (เช่น ขอซ้ำ, ยังไม่ Login)
+                        adoptMessage.style.color = 'red';
+                        adoptMessage.textContent = 'Error: ' + data.error;
+                        adoptButton.disabled = false;
+                        adoptButton.textContent = 'Request to Adopt';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error adopting:', error);
+                    adoptMessage.style.color = 'red';
+                    adoptMessage.textContent = 'An unexpected network error occurred.';
+                    adoptButton.disabled = false;
+                    adoptButton.textContent = 'Request to Adopt';
+                });
+            });
+        }
+
+        // --- (นี่คือจุดเริ่มต้นของ Script) ---
+        document.addEventListener("DOMContentLoaded", function() {
+            
+            // 8. (สำคัญ) ดึง "id" จาก URL (เช่น ...?id=123)
+            const urlParams = new URLSearchParams(window.location.search);
+            const petId = urlParams.get('id');
+
+            if (!petId) {
+                document.getElementById('pet-detail-content').innerHTML = '<h2 style="color:red;">Error: No Pet ID specified.</h2>';
+                return;
+            }
+
+            // 9. ยิง Fetch! (แบบ GET) เพื่อ "ดึง" ข้อมูลสัตว์เลี้ยงตัวนี้
+            // (เรา "สมมติ" ว่า API ชื่อ api/get_pet_detail.php)
+            fetch(`api/get_pet_detail.php?id=${petId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        throw new Error(data.error);
+                    }
+                    // 10. ถ้าสำเร็จ -> เรียกฟังก์ชัน "วาด" หน้าเว็บ
+                    renderPetDetails(data);
+                })
+                .catch(error => {
+                    console.error('Error fetching pet details:', error);
+                    document.getElementById('pet-detail-content').innerHTML = `<h2 style="color:red;">Error: ${error.message}</h2>`;
+                });
+        });
+    </script>
 
 </body>
 </html>

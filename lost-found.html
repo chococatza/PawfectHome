@@ -9,12 +9,10 @@
 <body>
 
     <header class="container">
-        <a href="index.html" class="logo">
-            <span class="logo-icon">🐾</span> Pawfect Home
-        </a>
+        <a href="index.html" class="logo"><span class="logo-icon">🐾</span> Pawfect Home</a>
         <nav class="main-nav">
             <ul>
-                <li><a href="lost-found.html" class="active">Lost & Found</a></li>
+                <li><a href="lost-found.html">Lost & Found</a></li>
                 <li><a href="adoption.html">Adoption</a></li>
                 <li><a href="shelters.html">Shelters</a></li>
                 <li><a href="donations.html">Donations</a></li>
@@ -38,7 +36,7 @@
         </section>
 
         <section class="form-container">
-            <form action="#submit" method="post">
+            <form id="lost-found-form" action="#submit" method="post" enctype="multipart/form-data">
                 
                 <div class="form-group">
                     <label>Report Type</label>
@@ -62,9 +60,10 @@
                 <div class="form-group">
                     <label for="pet_type">Pet Type</label>
                     <select id="pet_type" name="pet_type">
-                        <option value="dog">Dog</option>
-                        <option value="cat">Cat</option>
-                        <option value="other">Other</option>
+                        <option value="">-- Please Select --</option>
+                        <option value="Dog">Dog</option>
+                        <option value="Cat">Cat</option>
+                        <option value="Other">Other</option>
                     </select>
                 </div>
 
@@ -80,7 +79,7 @@
 
                 <div class="form-group">
                     <label for="date_lost_found">Date Lost/Found</label>
-                    <input type="date" id="date_lost_found" name="date_lost_found" required>
+                    <input type="date" id="date_lost_found" name="date_lost_found">
                 </div>
 
                 <div class="form-group">
@@ -105,12 +104,90 @@
                     <input type="tel" id="contact_phone" name="contact_phone" required>
                 </div>
 
-                <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Report</button>
-
+                <button type="submit" id="submit-button" class="btn btn-primary" style="width: 100%;">Submit Report</button>
+                
+                <div id="form-message" style="margin-top: 20px; text-align: center;"></div>
             </form>
         </section>
 
     </main>
+
+    <script>
+        // รอให้หน้าเว็บโหลดโครงสร้าง HTML เสร็จก่อน
+        document.addEventListener("DOMContentLoaded", function() {
+            
+            // หาฟอร์ม, ปุ่ม, และที่แสดงข้อความ
+            const form = document.getElementById('lost-found-form');
+            const submitButton = document.getElementById('submit-button');
+            const formMessage = document.getElementById('form-message');
+
+            // 5. ดักจับ "Event" การกดปุ่ม Submit
+            form.addEventListener('submit', function(e) {
+                
+                // 6. (สำคัญที่สุด!) ป้องกันไม่ให้หน้าเว็บ "Refresh"
+                e.preventDefault(); 
+                
+                // เปลี่ยนปุ่มเป็น "Loading..." (กันคนกดซ้ำ)
+                submitButton.disabled = true;
+                submitButton.textContent = 'Submitting...';
+                formMessage.innerHTML = ''; // ล้างข้อความเก่า
+
+                // 7. สร้าง FormData จากฟอร์ม
+                // (วิธีนี้จะดึงข้อมูลทั้งหมด รวมไฟล์รูปภาพ มาให้เองอัตโนมัติ)
+                const formData = new FormData(form);
+
+                // 8. ยิง Fetch! (แบบ POST) ไปยัง API
+                fetch('api/lostandfound.php', {
+                    method: 'POST',
+                    body: formData // ส่ง FormData ไปทั้งก้อน (ห้ามตั้ง 'Content-Type' เอง)
+                })
+                .then(response => response.json()) // แปลง JSON ที่ตอบกลับมา
+                .then(data => {
+                    // 9. ได้รับคำตอบจาก Backend แล้ว
+                    if (data.success) {
+                        
+                            // 1. (เช็ค "ตัวแปร" ที่ PHP ส่งกลับมา)
+                        if (data.matches_found > 0) {
+                            
+                            // 2. (ถ้า "เจอคู่"!)
+                            alert('Success! We found ' + data.matches_found + ' report(s) that might match your missing pet! Check your notifications!');
+                            
+                            // 3. (ส่งไปหน้า "Noti" ทันที!)
+                            window.location.href = 'notifications.html';
+
+                        } else {
+                            // 4. (ถ้า "ไม่เจอคู่")
+                            alert('Report submitted successfully. We will notify you if we find a match.');
+                            
+                            // 5. (กลับหน้า Home เหมือนเดิม)
+                            window.location.href = 'index.html';
+                        }
+
+                    } else {
+                        // ล้มเหลว! (เช่น กรอกไม่ครบ, อัปโหลดรูปพัง)
+                        // (เราใช้ data.errors[0] เพราะ API เราส่งกลับมาเป็น Array)
+                        const errorMessage = data.errors ? data.errors.join('<br>') : data.error;
+                        formMessage.style.color = 'red';
+                        formMessage.innerHTML = errorMessage;
+                        
+                        // คืนปุ่มให้กดได้อีกครั้ง
+                        submitButton.disabled = false;
+                        submitButton.textContent = 'Submit Report';
+                    }
+                })
+                .catch(error => {
+                    // 10. ถ้า API พัง หรือ Network ล่ม
+                    console.error('Error submitting form:', error);
+                    formMessage.style.color = 'red';
+                    formMessage.textContent = 'An unexpected error occurred. Please try again.';
+                    
+                    // คืนปุ่มให้กดได้อีกครั้ง
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Submit Report';
+                });
+            });
+        });
+    </script>
 
 </body>
 </html>

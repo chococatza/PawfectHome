@@ -1,45 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Adoption History - Pawfect Home</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        .cancel-btn {
+            background-color: #fbeeee;
+            color: #c0392b;
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .cancel-btn:disabled {
+            background-color: #f4f4f4;
+            color: #aaa;
+            cursor: not-allowed;
+        }
+    </style>
 </head>
 <body>
-
-    <header class="container">
-        <a href="index.html" class="logo"><span class="logo-icon">🐾</span> Pawfect Home</a>
-        <nav class="main-nav"><ul>...</ul></nav>
-        <nav class="user-nav">
-            <ul>
-                <li><a href="delivery-status.html" title="Delivery Status">🚚</a></li>
-                <li><a href="notifications.html" title="Notifications">🔔</a></li>
-                <li><a href="adoption-history.html" title="History">🕒</a></li>
-                <li><a href="profile.html" title="Profile">👤</a></li>
-            </ul>
-        </nav>
-    </header>
-
     <main class="container">
         <div class="account-layout">
-            
-            <aside class="account-sidebar">
-                <div class="account-sidebar-user">
-                    <div class="avatar">👤</div>
-                    <h3>User Name</h3>
-                </div>
-                <nav class="account-sidebar-nav">
-                    <ul>
-                        <li><a href="profile.html"><span>👤</span> My Profile</a></li>
-                        <li><a href="adoption-history.html" class="active"><span>❤️</span> Adoption History</a></li>
-                        <li><a href="delivery-status.html"><span>🚚</span> Delivery Status</a></li>
-                        <li><a href="transactions.html"><span>💳</span> Transactions</a></li>
-                        <li><a href="notifications.html"><span>🔔</span> Notifications</a></li>
-                        <li><a href="#logout"><span>🚪</span> Logout</a></li>
-                    </ul>
-                </nav>
-            </aside>
+            <aside class="account-sidebar">...</aside>
 
             <section class="account-content">
                 <div class="content-box">
@@ -52,48 +36,125 @@
                                 <th>Shelter</th>
                                 <th>Date</th>
                                 <th>Status</th>
-                            </tr>
+                                <th>Action</th> </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="history-table-body">
+                            </tbody>
+                        <tfoot id="history-table-footer">
                             <tr>
-                                <td>
-                                    <div class="pet-name">
-                                        <span class="pet-avatar">🐶</span>
-                                        <strong>Brownie</strong>
-                                    </div>
-                                </td>
-                                <td>Warm Paws Shelter</td>
-                                <td>Oct 25, 2025</td>
-                                <td><span class="status-badge status-completed">Completed</span></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="pet-name">
-                                        <span class="pet-avatar">🐱</span>
-                                        <strong>Milo</strong>
-                                    </div>
-                                </td>
-                                <td>The Voice Foundation</td>
-                                <td>Nov 05, 2025</td>
-                                <td><span class="status-badge status-pending">Pending Approval</span></td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    <div class="pet-name">
-                                        <span class="pet-avatar">🐶</span>
-                                        <strong>Lucky</strong>
-                                    </div>
-                                </td>
-                                <td>Pick A Pet 4 Home</td>
-                                <td>Sep 10, 2025</td>
-                                <td><span class="status-badge status-cancelled">Cancelled</span></td>
-                            </tr>
-                        </tbody>
+                                <td colspan="5">Loading history...</td> </tr>
+                        </tfoot>
                     </table>
-
                 </div>
             </section>
         </div>
     </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            
+            // --- (A) โค้ดดึง Sidebar (เหมือนเดิม) ---
+            const sidebarName = document.getElementById('sidebar-user-name');
+            const sidebarEmail = document.getElementById('sidebar-user-email');
+            fetch('api/get_profile.php')
+                // ... (โค้ดดึงโปรไฟล์เหมือนเดิม) ...
+                .then(data => {
+                    if (data.success) {
+                        sidebarName.textContent = data.user.name;
+                        sidebarEmail.textContent = data.user.email;
+                    }
+                });
+
+            // --- (B) โค้ดดึงตาราง (แก้ไข) ---
+            const tableBody = document.getElementById('history-table-body');
+            const tableFooter = document.getElementById('history-table-footer');
+
+            // (ฟังก์ชันสำหรับ "วาด" ตาราง)
+            function loadHistory() {
+                fetch('api/adopt_history.php')
+                    .then(response => response.json())
+                    .then(data => {
+                        tableBody.innerHTML = ''; 
+                        if (data.length === 0) {
+                            tableFooter.innerHTML = `<tr><td colspan="5">No history found.</td></tr>`;
+                        } else {
+                            data.forEach(item => {
+                                
+                                // (เช็คว่าปุ่มควร "ปิด" (disabled) หรือไม่)
+                                let isDisabled = (item.request_status === 'Completed' || item.request_status === 'Cancelled' || item.request_status === 'Rejected');
+
+                                const rowHTML = `
+                                    <tr>
+                                        <td>${item.name || 'N/A'}</td>
+                                        <td>${item.shelter_name || 'N/A'}</td>
+                                        <td>${item.request_date_formatted}</td>
+                                        <td>
+                                            <span class="status-badge ${item.status_class}">
+                                                ${item.status_text}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button class="cancel-btn" 
+                                                    data-request-id="${item.request_id}" 
+                                                    ${isDisabled ? 'disabled' : ''}>
+                                                Cancel
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `;
+                                tableBody.insertAdjacentHTML('beforeend', rowHTML);
+                            });
+                            tableFooter.style.display = 'none';
+                        }
+                    })
+                    .catch(error => {
+                        tableFooter.innerHTML = `<tr><td colspan="5" style="color: red;">Error: ${error.message}</td></tr>`;
+                    });
+            }
+            
+            // --- (C) ‼️ (เพิ่ม) "ตัวดักฟัง" (Event Listener) สำหรับปุ่ม Cancel ‼️ ---
+            // (เราใช้ "Event Delegation" เพื่อดักปุ่มที่ "เพิ่งถูกสร้าง")
+            tableBody.addEventListener('click', function(e) {
+                
+                // (เช็คว่า "ปุ่มที่ถูกคลิก" (e.target) คือ "ปุ่ม Cancel" หรือไม่)
+                if (e.target && e.target.classList.contains('cancel-btn')) {
+                    
+                    if (!confirm('Are you sure you want to cancel this request?')) {
+                        return; // (ถ้ากดยกเลิก)
+                    }
+
+                    // (ดึง ID ที่เรา "ซ่อน" (hidden) ไว้ใน data- attribute)
+                    const requestId = e.target.dataset.requestId;
+                    
+                    // (สร้าง FormData ที่จะ "ส่ง" (POST) ไป)
+                    const formData = new FormData();
+                    formData.append('request_id', requestId);
+
+                    // (ยิง Fetch! ไปยัง API "ใหม่" ที่เราเพิ่งสร้าง)
+                    fetch('api/cancel_request.php', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('Request cancelled successfully!');
+                            // (โหลดตาราง "ใหม่" (Refresh) เพื่ออัปเดตสถานะ)
+                            loadHistory(); 
+                        } else {
+                            alert('Error: ' + data.error);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error cancelling request:', error);
+                        alert('A network error occurred.');
+                    });
+                }
+            });
+
+            // --- (D) สั่ง "โหลด" ตารางครั้งแรก ---
+            loadHistory();
+        });
+    </script>
 </body>
 </html>

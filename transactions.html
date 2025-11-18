@@ -10,7 +10,14 @@
 
     <header class="container">
         <a href="index.html" class="logo"><span class="logo-icon">🐾</span> Pawfect Home</a>
-        <nav class="main-nav"><ul>...</ul></nav>
+        <nav class="main-nav">
+            <ul>
+                <li><a href="lost-found.html">Lost & Found</a></li>
+                <li><a href="adoption.html">Adoption</a></li>
+                <li><a href="shelters.html">Shelters</a></li>
+                <li><a href="donations.html">Donations</a></li>
+            </ul>
+        </nav>
         <nav class="user-nav">
             <ul>
                 <li><a href="delivery-status.html" title="Delivery Status">🚚</a></li>
@@ -27,7 +34,8 @@
             <aside class="account-sidebar">
                 <div class="account-sidebar-user">
                     <div class="avatar">👤</div>
-                    <h3>User Name</h3>
+                    <h3 id="sidebar-user-name">Loading...</h3>
+                    <p id="sidebar-user-email">...</p>
                 </div>
                 <nav class="account-sidebar-nav">
                     <ul>
@@ -36,7 +44,7 @@
                         <li><a href="delivery-status.html"><span>🚚</span> Delivery Status</a></li>
                         <li><a href="transactions.html" class="active"><span>💳</span> Transactions</a></li>
                         <li><a href="notifications.html"><span>🔔</span> Notifications</a></li>
-                        <li><a href="#logout"><span>🚪</span> Logout</a></li>
+                        <li><a href="logout.php"><span>🚪</span> Logout</a></li>
                     </ul>
                 </nav>
             </aside>
@@ -55,34 +63,95 @@
                                 <th>Status</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="transaction-table-body">
+                            </tbody>
+                        <tfoot id="transaction-table-footer">
                             <tr>
-                                <td>Nov 01, 2025</td>
-                                <td>Donation</td>
-                                <td>Donation to The Voice Foundation</td>
-                                <td>500 ฿</td>
-                                <td><span class="status-badge status-completed">Completed</span></td>
+                                <td colspan="5" style="text-align: center;">
+                                    Loading history...
+                                </td>
                             </tr>
-                            <tr>
-                                <td>Oct 25, 2025</td>
-                                <td>Fee</td>
-                                <td>Adoption Fee (Brownie)</td>
-                                <td>300 ฿</td>
-                                <td><span class="status-badge status-completed">Completed</span></td>
-                            </tr>
-                            <tr>
-                                <td>Sep 15, 2025</td>
-                                <td>Donation</td>
-                                <td>General Donation</td>
-                                <td>100 ฿</td>
-                                <td><span class="status-badge status-completed">Completed</span></td>
-                            </tr>
-                        </tbody>
+                        </tfoot>
                     </table>
 
                 </div>
             </section>
         </div>
     </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            
+                        // --- ‼️ (โค้ดสำหรับดึง Sidebar) ‼️ ---
+            const sidebarName = document.getElementById('sidebar-user-name');
+            const sidebarEmail = document.getElementById('sidebar-user-email');
+
+            fetch('api/get_profile.php')
+                .then(response => {
+                    if (!response.ok) {
+                        if (response.status === 401) window.location.href = 'login.html';
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        sidebarName.textContent = data.user.name;
+                        sidebarEmail.textContent = data.user.email;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching sidebar profile:', error);
+                    sidebarName.textContent = 'Error';
+                });
+            // --- ‼️ (จบโค้ด Sidebar) ‼️ ---
+            
+            const tableBody = document.getElementById('transaction-table-body');
+            const tableFooter = document.getElementById('transaction-table-footer');
+
+            // 3. ยิง Fetch! ไปยัง API (Dohistory.php)
+            fetch('api/Dohistory.php')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Please login first or server error.');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    tableBody.innerHTML = ''; // ล้าง <tbody>
+
+                    if (data.length === 0) {
+                        tableFooter.innerHTML = `<tr><td colspan="5" style="text-align: center;">No transaction history found.</td></tr>`;
+                    } else {
+                        // 4. วนลูปสร้าง <tr> <td>
+                        data.forEach(item => {
+                            // (item.trans_type, item.amount_formatted ฯลฯ)
+                            // (ต้องเป็น "ชื่อ" เดียวกันกับที่ PHP ส่งมา)
+                            const rowHTML = `
+                                <tr>
+                                    <td>${item.date_formatted}</td>
+                                    <td>${item.trans_type}</td>
+                                    <td>${item.details || 'Donation'}</td>
+                                    <td>${item.amount_formatted} ฿</td>
+                                    <td>
+                                        <span class="status-badge ${item.status === 'Completed' ? 'status-completed' : 'status-pending'}">
+                                            ${item.status}
+                                        </span>
+                                    </td>
+                                </tr>
+                            `;
+                            // 5. เอา HTML ไปแปะใน <tbody>
+                            tableBody.insertAdjacentHTML('beforeend', rowHTML);
+                        });
+                        
+                        tableFooter.style.display = 'none'; // ซ่อน "Loading..."
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching transactions:', error);
+                    tableFooter.innerHTML = `<tr><td colspan="5" style="text-align: center; color: red;">Error: ${error.message}</td></tr>`;
+                });
+        });
+    </script>
+
 </body>
 </html>

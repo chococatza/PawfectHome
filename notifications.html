@@ -10,7 +10,14 @@
 
     <header class="container">
         <a href="index.html" class="logo"><span class="logo-icon">🐾</span> Pawfect Home</a>
-        <nav class="main-nav"><ul>...</ul></nav>
+        <nav class="main-nav">
+            <ul>
+                <li><a href="lost-found.html">Lost & Found</a></li>
+                <li><a href="adoption.html">Adoption</a></li>
+                <li><a href="shelters.html">Shelters</a></li>
+                <li><a href="donations.html">Donations</a></li>
+            </ul>
+        </nav>
         <nav class="user-nav">
             <ul>
                 <li><a href="delivery-status.html" title="Delivery Status">🚚</a></li>
@@ -27,7 +34,8 @@
             <aside class="account-sidebar">
                 <div class="account-sidebar-user">
                     <div class="avatar">👤</div>
-                    <h3>User Name</h3>
+                    <h3 id="sidebar-user-name">Loading...</h3>
+                    <p id="sidebar-user-email">...</p>
                 </div>
                 <nav class="account-sidebar-nav">
                     <ul>
@@ -36,7 +44,7 @@
                         <li><a href="delivery-status.html"><span>🚚</span> Delivery Status</a></li>
                         <li><a href="transactions.html"><span>💳</span> Transactions</a></li>
                         <li><a href="notifications.html" class="active"><span>🔔</span> Notifications</a></li>
-                        <li><a href="#logout"><span>🚪</span> Logout</a></li>
+                        <li><a href="logout.php"><span>🚪</span> Logout</a></li>
                     </ul>
                 </nav>
             </aside>
@@ -45,44 +53,97 @@
                 <div class="content-box">
                     <h1>Notifications</h1>
                     
-                    <ul class="notification-list">
-                        <li class="notification-item unread">
-                            <div class="notification-icon icon-adopt">❤️</div>
-                            <div class="notification-content">
-                                <h4>Adoption Request Approved</h4>
-                                <p>Your request to adopt 'Milo' has been approved by The Voice Foundation.</p>
-                            </div>
-                            <div class="notification-time">5m ago</div>
-                        </li>
-                        <li class="notification-item">
-                            <div class="notification-icon icon-donate">💳</div>
-                            <div class="notification-content">
-                                <h4>Donation Received</h4>
-                                <p>Thank you for your donation of 500 ฿.</p>
-                            </div>
-                            <div class="notification-time">2 days ago</div>
-                        </li>
-                        <li class="notification-item">
-                            <div class="notification-icon icon-adopt">🚚</div>
-                            <div class="notification-content">
-                                <h4>'Brownie' has been delivered!</h4>
-                                <p>We hope you and Brownie have a wonderful time together.</p>
-                            </div>
-                            <div class="notification-time">1 week ago</div>
-                        </li>
-                        <li class="notification-item">
-                            <div class="notification-icon icon-system">👋</div>
-                            <div class="notification-content">
-                                <h4>Welcome to Pawfect Home!</h4>
-                                <p>We're happy to have you join our community.</p>
-                            </div>
-                            <div class="notification-time">3 weeks ago</div>
-                        </li>
-                    </ul>
+                    <ul id="notification-list-container" class="notification-list">
+                        </ul>
+                    
+                    <div id="notification-loading" style="text-align: center; margin-top: 20px;">
+                        <p>Loading notifications...</p>
+                    </div>
 
                 </div>
             </section>
         </div>
     </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            
+                        // --- ‼️ (โค้ดสำหรับดึง Sidebar) ‼️ ---
+            const sidebarName = document.getElementById('sidebar-user-name');
+            const sidebarEmail = document.getElementById('sidebar-user-email');
+
+            fetch('api/get_profile.php')
+                .then(response => {
+                    if (!response.ok) {
+                        if (response.status === 401) window.location.href = 'login.html';
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        sidebarName.textContent = data.user.name;
+                        sidebarEmail.textContent = data.user.email;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching sidebar profile:', error);
+                    sidebarName.textContent = 'Error';
+                });
+            // --- ‼️ (จบโค้ด Sidebar) ‼️ ---
+
+            const listContainer = document.getElementById('notification-list-container');
+            const loadingDiv = document.getElementById('notification-loading');
+
+            // 4. ยิง Fetch! ไปยัง API ที่เราเพิ่งสร้าง
+            fetch('api/get_notifications.php')
+                .then(response => {
+                    if (!response.ok) {
+                        // (ถ้า 401 คือยังไม่ Login)
+                        if (response.status === 401) window.location.href = 'login.html';
+                        throw new Error('Could not fetch notifications.');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    listContainer.innerHTML = ''; // ล้าง <ul>
+
+                    if (data.length === 0) {
+                        loadingDiv.innerHTML = '<p>You have no new notifications.</p>';
+                    } else {
+                        // 5. วนลูปสร้าง <li>
+                        data.forEach(item => {
+                            // (item.message, item.link ฯลฯ ต้องตรงกับที่ PHP ส่งมา)
+                            
+                            // (เราจะเปลี่ยน <a> ให้เป็นปุ่ม ถ้าไม่มี link)
+                            const isUnread = item.is_read == 0 ? 'unread' : '';
+                            const linkHref = item.noti_link || '#'; // (ถ้า link เป็น null ให้ใช้ #)
+                            
+                            const itemHTML = `
+                                <li class="notification-item ${isUnread}">
+                                    <div class="notification-icon icon-adopt">❤️</div>
+                                    <div class="notification-content">
+                                        <h4>
+                                            <a href="${linkHref}" style="color: inherit;">
+                                                ${item.noti_message}
+                                            </a>
+                                        </h4>
+                                        <p>${item.time_ago}</p>
+                                    </div>
+                                </li>
+                            `;
+                            // 6. เอา HTML ไปแปะใน <ul>
+                            listContainer.insertAdjacentHTML('beforeend', itemHTML);
+                        });
+                        
+                        loadingDiv.style.display = 'none'; // ซ่อน "Loading..."
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching notifications:', error);
+                    loadingDiv.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+                });
+        });
+    </script>
+
 </body>
 </html>

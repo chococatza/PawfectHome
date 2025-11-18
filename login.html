@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Pawfect Home</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="container">
+        <a href="index.html" class="logo"><span class="logo-icon">🐾</span> Pawfect Home</a>
+        <nav class="main-nav">
+            <ul>
+                <li><a href="lost-found.html">Lost & Found</a></li>
+                <li><a href="adoption.html">Adoption</a></li>
+                <li><a href="shelters.html">Shelters</a></li>
+                <li><a href="donations.html">Donations</a></li>
+            </ul>
+        </nav>
+        <nav class="user-nav">
+            <ul>
+                <li><a href="delivery-status.html" title="Delivery Status">🚚</a></li>
+                <li><a href="notifications.html" title="Notifications">🔔</a></li>
+                <li><a href="adoption-history.html" title="History">🕒</a></li>
+                <li><a href="profile.html" title="Profile">👤</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <section class="page-header">
+            <h1>Login</h1>
+            <p>Access your account to manage adoptions and reports.</p>
+        </section>
+
+        <section class="form-container">
+            
+            <form id="login-form" method="POST">
+                
+                <div id="form-message" style="margin-bottom: 20px; text-align: center; color: red;"></div>
+
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+
+                <button type="submit" id="submit-button" class="btn btn-primary" style="width: 100%;">Login</button>
+
+                <p style="text-align: center; margin-top: 20px;">
+                    Don't have an account? <a href="register.html">Sign up here</a>.
+                </p>
+            </form>
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            
+            const loginForm = document.getElementById('login-form');
+            const submitButton = document.getElementById('submit-button');
+            const formMessage = document.getElementById('form-message');
+
+            // 7. ดักจับการกด "Submit"
+            loginForm.addEventListener('submit', function(e) {
+                
+                // 8. (สำคัญ!) ป้องกันไม่ให้หน้า refresh
+                e.preventDefault(); 
+
+                // ปิดปุ่ม, แสดง "Loading..."
+                submitButton.disabled = true;
+                submitButton.textContent = 'Logging in...';
+                formMessage.innerHTML = '';
+
+                // 9. ดึงข้อมูลจากฟอร์ม (email, password)
+                const formData = new FormData(loginForm);
+
+                // 10. ยิง Fetch! (แบบ POST) ไปยัง api/login.php
+                fetch('api/login.php', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // 11. ได้รับคำตอบจาก PHP
+                    if (data.success) {
+            
+            alert('Welcome back, ' + data.user_name + '!');
+            
+            // --- ‼️ 1. (FIX) เช็ค 'role' ตรงนี้ ‼️ ---
+            if (data.user_role === 'Admin') {
+                // (ถ้าเป็น Admin)
+                window.location.href = 'admin_dashboard.html'; 
+            } else {
+                // (ถ้าเป็น User ธรรมดา)
+                window.location.href = 'profile.html';
+            }
+
+        } else {
+            // (ถ้าล้มเหลว - เหมือนเดิม)
+            formMessage.style.color = 'red';
+            formMessage.textContent = 'Error: ' + data.error;
+            submitButton.disabled = false;
+            submitButton.textContent = 'Login';
+        }
+
+                })
+                .catch(error => {
+                    // 13. ถ้า API พัง หรือ Network ล่ม
+                    console.error('Login error:', error);
+                    formMessage.style.color = 'red';
+                    formMessage.textContent = 'An unexpected network error occurred.';
+                    
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Login';
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

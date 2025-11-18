@@ -9,9 +9,7 @@
 <body>
 
     <header class="container">
-        <a href="index.html" class="logo">
-            <span class="logo-icon">🐾</span> Pawfect Home
-        </a>
+        <a href="index.html" class="logo"><span class="logo-icon">🐾</span> Pawfect Home</a>
         <nav class="main-nav">
             <ul>
                 <li><a href="lost-found.html">Lost & Found</a></li>
@@ -37,8 +35,8 @@
             <aside class="account-sidebar">
                 <div class="account-sidebar-user">
                     <div class="avatar">👤</div>
-                    <h3>User Name</h3>
-                    <p>user.email@example.com</p>
+                    <h3 id="sidebar-user-name">Loading...</h3>
+                    <p id="sidebar-user-email">...</p>
                 </div>
                 <nav class="account-sidebar-nav">
                     <ul>
@@ -47,7 +45,7 @@
                         <li><a href="delivery-status.html"><span>🚚</span> Delivery Status</a></li>
                         <li><a href="transactions.html"><span>💳</span> Transactions</a></li>
                         <li><a href="notifications.html"><span>🔔</span> Notifications</a></li>
-                        <li><a href="#logout"><span>🚪</span> Logout</a></li>
+                        <li><a href="logout.php"><span>🚪</span> Logout</a></li>
                     </ul>
                 </nav>
             </aside>
@@ -59,30 +57,141 @@
                         Manage your personal information and address.
                     </p>
                     
-                    <form action="#update" class="form-container" style="padding: 0; box-shadow: none;">
+                    <form id="profile-form" class="form-container" style="padding: 0; box-shadow: none;">
+                        
+                        <div id="form-message" style="margin-bottom: 20px; text-align: center;"></div>
+
                         <div class="form-group">
                             <label for="full_name">Full Name</label>
-                            <input type="text" id="full_name" name="full_name" value="User Name">
+                            <input type="text" id="full_name" name="full_name" value="Loading...">
                         </div>
                         <div class="form-group">
                             <label for="email">Email Address</label>
-                            <input type="text" id="email" name="email" value="user.email@example.com" disabled>
+                            <input type="email" id="email" name="email" value="Loading..." disabled>
                         </div>
                         <div class="form-group">
                             <label for="phone">Phone Number</label>
-                            <input type="tel" id="phone" name="phone" value="081-234-5678">
+                            <input type="tel" id="phone" name="phone" value="Loading...">
                         </div>
                         <div class="form-group">
                             <label for="address">Address</label>
-                            <textarea id="address" name="address" rows="3">123 Sukhumvit Rd, Bangkok</textarea>
+                            <textarea id="address" name="address" rows="3">Loading...</textarea>
                         </div>
-                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        
+                        <button type="submit" id="submit-button" class="btn btn-primary">Save Changes</button>
                     </form>
                 </div>
             </section>
 
         </div>
     </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            
+            // หา Element ทั้งหมดที่เราต้องใช้
+            const profileForm = document.getElementById('profile-form');
+            const submitButton = document.getElementById('submit-button');
+            const formMessage = document.getElementById('form-message');
+            
+            // Input fields
+            const nameInput = document.getElementById('full_name');
+            const emailInput = document.getElementById('email');
+            const phoneInput = document.getElementById('phone');
+            const addressInput = document.getElementById('address');
+
+            // Sidebar fields
+            const sidebarName = document.getElementById('sidebar-user-name');
+            const sidebarEmail = document.getElementById('sidebar-user-email');
+
+            // --- ส่วนที่ 1: GET (ดึงข้อมูล) ตอนโหลดหน้า ---
+            
+            // (เรา "สมมติ" ว่า API ชื่อ api/get_profile.php)
+            fetch('api/get_profile.php')
+                .then(response => {
+                    if (!response.ok) {
+                        // (ถ้า 401 Unauthorized คือยังไม่ Login)
+                        if (response.status === 401) {
+                            alert('Please login first.');
+                            window.location.href = 'login.html'; // เด้งไปหน้า Login
+                        }
+                        throw new Error('Could not fetch profile.');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        // (data.user.name ฯลฯ ต้องตรงกับที่ PHP ส่งมา)
+                        const user = data.user;
+                        
+                        // เติมข้อมูลลงในฟอร์ม
+                        nameInput.value = user.name;
+                        emailInput.value = user.email;
+                        phoneInput.value = user.phone || ''; // (|| '' กันค่า null)
+                        addressInput.value = user.address || '';
+                        
+                        // เติมข้อมูลใน Sidebar
+                        sidebarName.textContent = user.name;
+                        sidebarEmail.textContent = user.email;
+
+                    } else {
+                        throw new Error(data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching profile:', error);
+                    formMessage.style.color = 'red';
+                    formMessage.textContent = 'Error loading profile: ' + error.message;
+                });
+
+            // --- ส่วนที่ 2: POST (ส่งข้อมูล) ตอนกด Submit ---
+            
+            profileForm.addEventListener('submit', function(e) {
+                // (กันหน้า Refresh)
+                e.preventDefault(); 
+
+                submitButton.disabled = true;
+                submitButton.textContent = 'Saving...';
+                formMessage.innerHTML = '';
+
+                // (ดึงข้อมูลจากฟอร์ม)
+                const formData = new FormData(profileForm);
+                
+                // (เรา "สมมติ" ว่า API ชื่อ api/update_profile.php)
+                fetch('api/update_profile.php', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // สำเร็จ!
+                        formMessage.style.color = 'green';
+                        formMessage.textContent = 'Profile updated successfully!';
+                        
+                        // อัปเดตชื่อใน Sidebar ด้วย
+                        sidebarName.textContent = formData.get('user_name');
+
+                        submitButton.disabled = false;
+                        submitButton.textContent = 'Save Changes';
+                    } else {
+                        // ล้มเหลว
+                        formMessage.style.color = 'red';
+                        formMessage.textContent = 'Error: ' + data.error;
+                        submitButton.disabled = false;
+                        submitButton.textContent = 'Save Changes';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error updating profile:', error);
+                    formMessage.style.color = 'red';
+                    formMessage.textContent = 'An unexpected network error occurred.';
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Save Changes';
+                });
+            });
+        });
+    </script>
 
 </body>
 </html>

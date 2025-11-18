@@ -5,6 +5,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pawfect Home - Lost & Found Pets</title>
     <link rel="stylesheet" href="style.css">
+    
+    <style>
+        /* (สไตล์นี้จะใช้แค่ในหน้านี้) */
+        .homepage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        .report-card { /* (การ์ดสำหรับ Report จะคล้ายๆ pet-card) */
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+            overflow: hidden;
+        }
+        .report-card-image {
+            height: 220px;
+            background-color: var(--bg-light-yellow); 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: #ccc;
+        }
+        .report-card-info { padding: 20px; }
+        .report-card-info h3 { font-size: 1.4rem; font-weight: 700; }
+        .report-card-info .status-lost { color: #C0392B; font-weight: 700; }
+        .report-card-info .status-found { color: #005A4D; font-weight: 700; }
+    </style>
 </head>
 <body>
 
@@ -12,7 +41,6 @@
         <a href="index.html" class="logo">
             <span class="logo-icon">🐾</span> Pawfect Home
         </a>
-        
         <nav class="main-nav">
             <ul>
                 <li><a href="lost-found.html">Lost & Found</a></li>
@@ -21,7 +49,6 @@
                 <li><a href="donations.html">Donations</a></li>
             </ul>
         </nav>
-
         <nav class="user-nav">
             <ul>
                 <li><a href="delivery-status.html" title="Delivery Status">🚚</a></li>
@@ -48,31 +75,107 @@
             </div>
         </section>
 
-        <section class="features">
-            <h2>Our Services</h2>
+        <section class="features" style="text-align: center; margin-top: 50px;">
+            <h2>Featured Pets for Adoption</h2>
+            <div id="featured-pets-grid" class="homepage-grid">
+                <p>Loading pets...</p>
+            </div>
+        </section>
+
+        <section class="features" style="text-align: center; margin-top: 30px;">
+            <h2>Recent Lost & Found Reports</h2>
+            <div id="recent-reports-grid" class="homepage-grid">
+                <p>Loading reports...</p>
+            </div>
+        </section>
+
+        <section class="features" style="margin-top: 30px;">
             <div class="feature-cards-container">
-                
                 <a href="lost-found.html" class="feature-card card-lost-found">
                     <div class="icon">🔍</div>
                     <h3>Lost & Found</h3>
                     <p>Report and search for missing pets.</p>
                 </a>
-                
                 <a href="adoption.html" class="feature-card card-adoption">
                     <div class="icon">❤️</div>
                     <h3>Adoption</h3>
                     <p>Find a new friend from a shelter.</p>
                 </a>
-
                 <a href="shelters.html" class="feature-card card-shelter">
                     <div class="icon">🏠</div>
                     <h3>Shelters & Donations</h3>
                     <p>Support local shelters and foundations.</p>
                 </a>
-
             </div>
         </section>
     </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            
+            const petsGrid = document.getElementById('featured-pets-grid');
+            const reportsGrid = document.getElementById('recent-reports-grid');
+
+            // (ยิง Fetch! ไปยัง API "รวมมิตร")
+            fetch('api/get_homepage_data.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        
+                        // --- (A) วาด "สัตว์เลี้ยงแนะนำ" ---
+                        petsGrid.innerHTML = ''; 
+                        data.pets.forEach(pet => {
+                            const petCardHTML = `
+                                <div class="pet-card">
+                                    <div class="pet-card-image">
+                                        ${pet.image_url ? `<img src="${pet.image_url}" ...>` : (pet.pet_type === 'Dog' ? '🐶' : '🐱')}
+                                    </div>
+                                    <div class="pet-card-info">
+                                        <h3>${pet.name}</h3>
+                                        <p>${pet.breed}</p>
+                                        <a href="pet-detail.html?id=${pet.id}" class="btn btn-primary">
+                                            View Details
+                                        </a>
+                                    </div>
+                                </div>
+                            `;
+                            petsGrid.insertAdjacentHTML('beforeend', petCardHTML);
+                        });
+
+                        // --- (B) วาด "Report ล่าสุด" ---
+                        reportsGrid.innerHTML = ''; 
+                        data.reports.forEach(report => {
+                            const reportCardHTML = `
+                                <div class="report-card">
+                                    <div class="report-card-image">
+                                        ${report.photo_path ? `<img src="${report.photo_path}" ...>` : (report.pet_type === 'Dog' ? '🐶' : '🐱')}
+                                    </div>
+                                    <div class="report-card-info">
+                                        <h3>
+                                            <span class="${report.report_type === 'lost' ? 'status-lost' : 'status-found'}">
+                                                ${report.report_type === 'lost' ? 'LOST' : 'FOUND'}
+                                            </span>
+                                        </h3>
+                                        <p>${report.pet_type} (${report.breed || 'N/A'})</p>
+                                        <p>Last seen: ${report.last_location}</p>
+                                    </div>
+                                </div>
+                            `;
+                            reportsGrid.insertAdjacentHTML('beforeend', reportCardHTML);
+                        });
+
+                    } else {
+                        petsGrid.innerHTML = '<p>Could not load pets.</p>';
+                        reportsGrid.innerHTML = '<p>Could not load reports.</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching homepage data:', error);
+                    petsGrid.innerHTML = '<p style="color:red;">Error loading featured pets.</p>';
+                    reportsGrid.innerHTML = '<p style="color:red;">Error loading recent reports.</p>';
+                });
+        });
+    </script>
 
 </body>
 </html>

@@ -9,9 +9,7 @@
 <body>
 
     <header class="container">
-        <a href="index.html" class="logo">
-            <span class="logo-icon">🐾</span> Pawfect Home
-        </a>
+        <a href="index.html" class="logo"><span class="logo-icon">🐾</span> Pawfect Home</a>
         <nav class="main-nav">
             <ul>
                 <li><a href="lost-found.html">Lost & Found</a></li>
@@ -37,44 +35,70 @@
             <p>A list of shelters and foundations partnered with us.</p>
         </section>
 
-        <section class="shelter-list">
+        <section id="shelter-list-container" class="shelter-list">
+            </section>
 
-            <div class="shelter-card">
-                <div class="shelter-card-icon">🏠</div>
-                <div class="shelter-card-info">
-                    <h3>Warm Paws Shelter</h3>
-                    <p>123 Sukhumvit Rd, Bangkok • 081-234-5678</p>
-                </div>
-                <div class="shelter-card-actions">
-                    <a href="adoption.html?filter=shelter1" class="btn">View Pets</a>
-                </div>
-            </div>
-
-            <div class="shelter-card">
-                <div class="shelter-card-icon">❤️</div>
-                <div class="shelter-card-info">
-                    <h3>The Voice Foundation</h3>
-                    <p>456 Ramintra Rd, Bangkok • 02-987-6543</p>
-                </div>
-                <div class="shelter-card-actions">
-                    <a href="adoption.html?filter=shelter2" class="btn">View Pets</a>
-                </div>
-            </div>
-
-            <div class="shelter-card">
-                <div class="shelter-card-icon">🐾</div>
-                <div class="shelter-card-info">
-                    <h3>Pick A Pet 4 Home</h3>
-                    <p>789 Phahonyothin Rd, Bangkok • 090-111-2222</p>
-                </div>
-                <div class="shelter-card-actions">
-                    <a href="adoption.html?filter=shelter3" class="btn">View Pets</a>
-                </div>
-            </div>
-
-        </section>
+        <div id="shelter-list-loading" style="text-align: center; font-size: 1.5rem; margin: 40px 0;">
+            <p>Loading shelters...</p>
+        </div>
 
     </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            
+            const listContainer = document.getElementById('shelter-list-container');
+            const loadingDiv = document.getElementById('shelter-list-loading');
+
+            // 4. ยิง Fetch! ไปยัง API ที่เราเพิ่งสร้าง
+            fetch('api/get_shelters.php')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Could not fetch shelters.');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    listContainer.innerHTML = ''; // ล้าง <ul>
+
+                    if (data.length === 0) {
+                        loadingDiv.innerHTML = '<p>No shelters found.</p>';
+                    } else {
+                        // 5. วนลูปสร้าง Shelter Card
+                        data.forEach(shelter => {
+                            // (shelter.shelter_name ฯลฯ ต้องตรงกับที่ PHP ส่งมา)
+                            
+                            const cardHTML = `
+                                <div class="shelter-card">
+                                    <div class="shelter-card-icon">🏠</div>
+                                    <div class="shelter-card-info">
+                                        <h3>${shelter.shelters_name}</h3>
+                                        <p>
+                                            ${shelter.address || 'No address provided'} 
+                                            • 
+                                            ${shelter.phone || 'No contact'}
+                                        </p>
+                                    </div>
+                                    <div class="shelter-card-actions">
+                                        <a href="adoption.html?filter_shelter_id=${shelter.shelter_id}" class="btn">
+                                            View Pets
+                                        </a>
+                                    </div>
+                                </div>
+                            `;
+                            // 6. เอา HTML ไปแปะใน <ul>
+                            listContainer.insertAdjacentHTML('beforeend', cardHTML);
+                        });
+                        
+                        loadingDiv.style.display = 'none'; // ซ่อน "Loading..."
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching shelters:', error);
+                    loadingDiv.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+                });
+        });
+    </script>
 
 </body>
 </html>

@@ -5,13 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Adoption - Pawfect Home</title>
     <link rel="stylesheet" href="style.css">
-</head>
-<body>
+</head><body>
 
     <header class="container">
-        <a href="index.html" class="logo">
-            <span class="logo-icon">🐾</span> Pawfect Home
-        </a>
+        <a href="index.html" class="logo"><span class="logo-icon">🐾</span> Pawfect Home</a>
         <nav class="main-nav">
             <ul>
                 <li><a href="lost-found.html">Lost & Found</a></li>
@@ -37,53 +34,77 @@
             <p>Search for a companion who is waiting for your love and care.</p>
         </section>
 
-        <section class="filter-bar">
-            <button class="btn active">All</button>
-            <button class="btn">Dogs</button>
-            <button class="btn">Cats</button>
-            <button class="btn">Others</button>
+        <section id="filter-bar" class="filter-bar">
+            <button class="btn active" data-filter="all">All</button>
+            <button class="btn" data-filter="Dog">Dogs</button>
+            <button class="btn" data-filter="Cat">Cats</button>
+            <button class="btn" data-filter="Other">Others</button>
         </section>
 
-        <section class="pet-gallery">
-            
-            <div class="pet-card">
-                <div class="pet-card-image">🐶</div>
-                <div class="pet-card-info">
-                    <h3>Brownie</h3>
-                    <p>Mixed Breed • Male • 2 Years Old</p>
-                    <a href="pet-detail.html" class="btn btn-primary">View Details</a>
-                </div>
-            </div>
+        <section id="pet-gallery-container" class="pet-gallery">
+            </section>
+        
+        <div id="gallery-loading" style="text-align: center; font-size: 1.5rem; margin: 40px 0;">
+            <p>Loading pets...</p>
+        </div>
 
-            <div class="pet-card">
-                <div class="pet-card-image">🐱</div>
-                <div class="pet-card-info">
-                    <h3>Milo</h3>
-                    <p>Domestic Shorthair • Female • 1 Year Old</p>
-                    <a href="#pet-detail/2" class="btn btn-primary">View Details</a>
-                </div>
-            </div>
-
-            <div class="pet-card">
-                <div class="pet-card-image">🐶</div>
-                <div class="pet-card-info">
-                    <h3>Lucky</h3>
-                    <p>Golden Retriever • Male • 3 Years Old</p>
-                    <a href="#pet-detail/3" class="btn btn-primary">View Details</a>
-                </div>
-            </div>
-
-            <div class="pet-card">
-                <div class="pet-card-image">🐱</div>
-                <div class="pet-card-info">
-                    <h3>Mochi</h3>
-                    <p>Persian • Female • 6 Months Old</p>
-                    <a href="#pet-detail/4" class="btn btn-primary">View Details</a>
-                </div>
-            </div>
-
-        </section>
     </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            
+            const galleryContainer = document.getElementById('pet-gallery-container');
+            const galleryLoading = document.getElementById('gallery-loading');
+
+            // 4. (สมมติ!) ว่าเรามี API ที่ดึงสัตว์เลี้ยงชื่อ 'api/get_pets.php'
+            // (ไฟล์นี้เพื่อนคุณต้องสร้างเพิ่มนะครับ)
+            fetch('api/get_pets.php') 
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Could not fetch pets. Server might be down.');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // 5. ได้ข้อมูลสัตว์เลี้ยง (data) มาเป็น Array
+                    galleryContainer.innerHTML = ''; // ล้าง Gallery
+                    
+                    if (data.length === 0) {
+                        galleryLoading.innerHTML = '<p>No pets available for adoption right now.</p>';
+                    } else {
+                        // 6. วนลูปสร้าง Pet Card
+                        data.forEach(pet => {
+                            // (pet.name, pet.breed ฯลฯ ต้องตรงกับที่ PHP ส่งมา)
+                            const cardHTML = `
+                                <div class="pet-card">
+                                    <div class="pet-card-image">
+                                        ${pet.image_url 
+                                            ? `<img src="${pet.image_url}" alt="${pet.pet_name}" style="width:100%; height:220px; object-fit: cover;">` 
+                                            : (pet.pet_type === 'Dog' ? '🐶' : '🐱')}
+                                    </div>
+                                    <div class="pet-card-info">
+                                        <h3>${pet.pet_name}</h3>
+                                        <p>${pet.breed} • ${pet.gender} • ${pet.age}</p>
+                                        <a href="pet-detail.html?id=${pet.id}" class="btn btn-primary">
+                                            View Details
+                                        </a>
+                                    </div>
+                                </div>
+                            `;
+                            // 9. เอา HTML ไปแปะใน Gallery
+                            galleryContainer.insertAdjacentHTML('beforeend', cardHTML);
+                        });
+                        
+                        galleryLoading.style.display = 'none'; // ซ่อน "Loading..."
+                    }
+                })
+                .catch(error => {
+                    // 10. ถ้า API พัง
+                    console.error('Error fetching pets:', error);
+                    galleryLoading.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+                });
+        });
+    </script>
 
 </body>
 </html>

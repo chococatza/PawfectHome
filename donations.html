@@ -9,9 +9,7 @@
 <body>
 
     <header class="container">
-        <a href="index.html" class="logo">
-            <span class="logo-icon">🐾</span> Pawfect Home
-        </a>
+        <a href="index.html" class="logo"><span class="logo-icon">🐾</span> Pawfect Home</a>
         <nav class="main-nav">
             <ul>
                 <li><a href="lost-found.html">Lost & Found</a></li>
@@ -42,16 +40,20 @@
             <p style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 20px;">Choose a donation amount</p>
             
             <div class="donation-options">
-                <button class="btn">100 ฿</button>
-                <button class="btn btn-primary">300 ฿</button>
-                <button class="btn">500 ฿</button>
-                <button class="btn">1,000 ฿</button>
+                <button class="btn donation-amount-btn" data-amount="100">100 ฿</button>
+                <button class="btn donation-amount-btn" data-amount="300">300 ฿</button>
+                <button class="btn donation-amount-btn" data-amount="500">500 ฿</button>
+                <button class="btn donation-amount-btn" data-amount="1000">1,000 ฿</button>
             </div>
 
             <p style="color: var(--text-secondary); margin-bottom: 30px;">Or donate via bank transfer</p>
 
-            <div class="donation-box">
-                <h3>Bank Transfer</h3>
+            <div id="donation-payment-box" class="donation-box" style="display:none;">
+                <h3>Scan to Donate</h3>
+                <p style="text-align:center; font-size: 1.2rem; margin-bottom: 15px;">
+                    You are donating <strong id="donation-amount-display">0 ฿</strong>
+                </p>
+                <img src="QR_Code.png" alt="QR Code" style="width:200px; height:200px; display:block; margin: 0 auto 15px;">
                 <div class="bank-info">
                     <p><strong>Bank:</strong> K-Bank</p>
                     <p><strong>Account Name:</strong> Pawfect Home Foundation</p>
@@ -59,13 +61,79 @@
                 </div>
                 <hr style="border:0; border-top: 1px solid var(--border-light); margin: 20px 0;">
                 <p style="text-align: center; color: var(--text-secondary);">
-                    (After transferring, you can upload the slip in your Transaction History.)
+                    (After transferring, you can track this in your Transaction History.)
                 </p>
             </div>
+            
+            <div id="donation-message" style="margin-top: 20px; text-align: center; color: red;"></div>
 
         </section>
 
     </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            
+            const paymentBox = document.getElementById('donation-payment-box');
+            const amountDisplay = document.getElementById('donation-amount-display');
+            const messageDiv = document.getElementById('donation-message');
+
+            // 5. หาปุ่มทั้งหมด
+            const buttons = document.querySelectorAll('.donation-amount-btn');
+            
+            // 6. วนลูปติด "ตัวดักฟัง" (Listener) ให้ทุกปุ่ม
+            buttons.forEach(button => {
+                button.addEventListener('click', function() {
+                    
+                    // 7. ดึง "จำนวนเงิน" (amount) จากปุ่มที่กด
+                    const amount = this.dataset.amount;
+                    
+                    // (เคลียร์ปุ่มอื่น)
+                    buttons.forEach(btn => btn.classList.remove('btn-primary'));
+                    // (ไฮไลท์ปุ่มนี้)
+                    this.classList.add('btn-primary');
+
+                    // 8. สร้าง FormData
+                    const formData = new FormData();
+                    formData.append('amount', amount); // (ต้องตรงกับ $_POST['amount'] ใน PHP)
+
+                    // 9. ยิง Fetch! (แบบ POST) ไปยัง API (Dotransaction.php)
+                    fetch('api/Dotransaction.php', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => {
+                        // (เช็ค Error ก่อน เช่น ถ้ายังไม่ Login)
+                        if (!response.ok) {
+                            return response.json().then(errData => { throw new Error(errData.error); });
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            // 10. สำเร็จ! (Backend สร้าง Transaction ID แล้ว)
+                            
+                            // แสดงจำนวนเงินในกล่อง QR
+                            amountDisplay.textContent = data.amount + ' ฿';
+                            
+                            // "เปิด" (Show) กล่อง QR Code
+                            paymentBox.style.display = 'block';
+                            messageDiv.innerHTML = ''; // ล้าง Error
+                        } else {
+                            // (อันนี้ไม่น่าเกิด ถ้า response.ok)
+                            messageDiv.textContent = 'Error: ' + data.error;
+                        }
+                    })
+                    .catch(error => {
+                        // 11. ล้มเหลว! (เช่น ยังไม่ Login)
+                        console.error('Error submitting donation:', error);
+                        messageDiv.textContent = 'Error: ' + error.message;
+                        paymentBox.style.display = 'none'; // ซ่อนกล่อง QR ไว้
+                    });
+                });
+            });
+        });
+    </script>
 
 </body>
 </html>
